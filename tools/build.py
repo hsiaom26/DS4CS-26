@@ -24,6 +24,7 @@ HIDE_TAG = 'hide-input'
 PLOTLY_TAG = re.compile(r'<script[^>]*src="(https://cdn\.plot\.ly/[^"]+)"[^>]*></script>')
 PRIVATE = re.compile(r'<!-- private-figure: ([\w-]+) -->')
 PAGE_WIDTH = 1100
+PDF_PAGE = re.compile(rb'/Type\s*/Page(?![a-zA-Z])')      # one match per page in Chrome's PDF output
 
 CSS = """
 <style>
@@ -136,10 +137,19 @@ def print_pdf(html, target):
         page.wait_for_timeout(8000)                          # let MathJax finish
         page.emulate_media(media='screen')
         height = page.evaluate('document.documentElement.scrollHeight')
-        page.pdf(path=str(target), width=f'{PAGE_WIDTH}px', height=f'{height + 200}px',
-                 print_background=True, margin={'top': '0', 'bottom': '0', 'left': '0', 'right': '0'})
+        # The printed layout can be a little taller than the measured one. Print, count the pages,
+        # and make the page taller until everything fits on ONE page.
+        for extra in range(200, 3201, 300):
+            data = page.pdf(width=f'{PAGE_WIDTH}px', height=f'{height + extra}px', print_background=True,
+                            margin={'top': '0', 'bottom': '0', 'left': '0', 'right': '0'})
+            pages = len(PDF_PAGE.findall(data))
+            if pages == 1:
+                break
         browser.close()
-    print(f'  {target.relative_to(ROOT)}  ({(height + 200) / 96:.0f} in long)')
+    if pages != 1:
+        raise SystemExit(f'{target.name}: could not fit on one page ({pages} pages)')
+    target.write_bytes(data)
+    print(f'  {target.relative_to(ROOT)}  (1 page, {(height + extra) / 96:.0f} in long, extra {extra} px)')
 
 
 def main(path, pdf=True):
