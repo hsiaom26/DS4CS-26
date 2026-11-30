@@ -216,3 +216,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Course design discussion notes (local only)
+/docs/
+# Local-only reference copy of the 2024 materials (includes old exam)
+_ref/
+
+# Dataset cache downloaded by course notebooks
+ctu_idseval6_zeek.zip
+
+# macOS
+.DS_Store

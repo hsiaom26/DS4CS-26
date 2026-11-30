@@ -147,9 +147,29 @@
             text-decoration: underline;
         }
 
+        .content-pane { display: flex; flex-direction: column; }
+
+        #lesson-bar {
+            display: none;
+            gap: 1.25rem;
+            align-items: center;
+            padding: 0.4rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--sidebar-bg);
+            font-size: 0.9rem;
+        }
+
+        #lesson-bar a { color: var(--link-color); text-decoration: none; }
+        #lesson-bar a:hover { text-decoration: underline; }
+        #lesson-title { font-weight: 600; margin-right: auto; }
+
+        @media (max-width: 800px) {
+            .sidebar { width: 200px; padding: 0.75rem; }
+        }
+
         iframe {
             width: 100%;
-            height: 100%;
+            flex-grow: 1;
             border: none;
         }
     </style>
@@ -159,53 +179,22 @@
         <h1>DS4CS-2026</h1>
     </header>
     <div class="container">
-        <nav class="sidebar">
-            <h4 class="module-title">Module P: Python <span class="toggle-icon">&#9660;</span></h4>
-            <ul class="module-list">
-                <li><a href="P00_ExecutionEnvironment.html">P00: Execution Environment</a></li>
-                <li><a href="P01_PythonLanguageReference.html">P01: Language Reference</a></li>
-                <li><a href="P02_PythonBuiltinTypes.html">P02: Builtin Types</a></li>
-                <li><a href="P03_PythonBuiltinFunctions.html">P03: Builtin Functions</a></li>
-                <li><a href="P04_Pandas.html">P04: Pandas</a></li>
-            </ul>
-
-            <h4 class="module-title">Module S: Security <span class="toggle-icon">&#9660;</span></h4>
-            <ul class="module-list">
-                <li><a href="S01_Cybersecurity.html" title="CIA, AAA, Risk Assessment">S01: Security Management</a></li>
-            </ul>
-
-            <h4 class="module-title">Module M: Algorithms <span class="toggle-icon">&#9660;</span></h4>
-            <ul class="module-list">
-                <li><a href="M01_Model.html" title="Model, Linear Regression, MSE, Gradient Descent">M01: Model</a></li>
-                <li><a href="M02_Classification.html" title="Classification, Cross Entropy, SVM, Evaluation Metrics">M02: Classification</a></li>
-                <li><a href="M03.html" title="你的 M03 註記寫在這裡">M03: GUI Workflow</a></li>
-                <li><a href="M04.html" title="你的 M04 註記寫在這裡">M04: Tree-Based Methods</a></li>
-                <li><a href="M05.html" title="你的 M05 註記寫在這裡">M05: Clustering</a></li>
-                <li><a href="M06.html" title="你的 M06 註記寫在這裡">M06: Dimension Reduction</a></li>
-                <li><a href="M07.html" title="你的 M07 註記寫在這裡">M07: Problematic Data</a></li>
-            </ul>
-
-            <h4 class="module-title">Module N: Neural Networks <span class="toggle-icon">&#9660;</span></h4>
-            <ul class="module-list">
-                <li><a href="N01.html" title="你的 N01 註記寫在這裡">N01</a></li>
-                <li><a href="N02.html" title="你的 N02 註記寫在這裡">N02</a></li>
-                <li><a href="N03.html" title="你的 N03 註記寫在這裡">N03</a></li>
-                <li><a href="N04.html" title="你的 N04 註記寫在這裡">N04</a></li>
-                <li><a href="N05.html" title="你的 N05 註記寫在這裡">N05</a></li>
-                <li><a href="N06.html" title="你的 N06 註記寫在這裡">N06</a></li>
-                <li><a href="N07.html" title="你的 N07 註記寫在這裡">N07</a></li>
-                <li><a href="N08.html" title="你的 N08 註記寫在這裡">N08</a></li>
-                <li><a href="N09.html" title="你的 N09 註記寫在這裡">N09</a></li>
-            </ul>
-        </nav>
+        <nav class="sidebar" id="sidebar"></nav>
         <main class="content-pane">
+            <div id="lesson-bar">
+                <span id="lesson-title"></span>
+                <a id="link-page" target="_blank">Open in new tab</a>
+                <a id="link-pdf" target="_blank">PDF</a>
+                <a id="link-ipynb" download>Download .ipynb</a>
+                <a id="link-colab" target="_blank">Open in Colab</a>
+            </div>
             <div id="welcome-message">
                 <h3>Welcome to DS4CS-2026</h3>
                 <p>Data Science for Cyber Security is a course designed to introduce the fundamental concepts and techniques of data science with cyber security.</p>
                 <p>Please use the navigation on the left to access the course materials. For schedule, announcements, and homework, please refer to the official course websites:</p>
                 <ul>
-                    <li><a href="https://sites.google.com/view/mikehsiao/teaching/ds4cs-2026" target="_blank">DS4CS-2026 Course Website</a></li>
-                    <li><a href="https://hsiaom26.github.io/ds4cs-2026/" target="_blank">GitHub Repository</a></li>
+                    <li><a href="https://sites.google.com/view/mikehsiao/teaching/ds4cs-2027" target="_blank">DS4CS Course Website</a></li>
+                    <li><a href="https://github.com/hsiaom26/DS4CS-26" target="_blank">GitHub Repository</a></li>
                     <li><a href="https://hsiaom26.github.io/DS4CS-26/" target="_blank">GitHub.io Pages</a></li>
                 </ul>
             </div>
@@ -214,50 +203,99 @@
     </div>
 
     <script>
+        // ------------------------------------------------------------------
+        // Course materials. To publish a chapter, add ONE line here.
+        //   file : file name without extension; <file>.html must exist
+        //   ipynb: true if <file>.ipynb exists (adds Download and Colab links)
+        //   pdf  : true if pdf/<file>.pdf exists
+        // ------------------------------------------------------------------
+        const REPO = 'hsiaom26/DS4CS-26';
+        const COURSE = [
+            { module: 'Lectures', open: true, lessons: [
+                { id: 'W01', title: 'W1: Model, Loss, Gradient Descent', file: 'W01_Model_GradientDescent', ipynb: true, pdf: true },
+            ]},
+            { module: 'Python Self-study', lessons: [
+                { id: 'P00', title: 'P00: Execution Environment', file: 'P00_ExecutionEnvironment' },
+                { id: 'P01', title: 'P01: Language Reference', file: 'P01_PythonLanguageReference', ipynb: true },
+                { id: 'P02', title: 'P02: Builtin Types', file: 'P02_PythonBuiltinTypes', ipynb: true },
+                { id: 'P03', title: 'P03: Builtin Functions', file: 'P03_PythonBuiltinFunctions', ipynb: true },
+                { id: 'P04', title: 'P04: Pandas', file: 'P04_Pandas', ipynb: true },
+                { id: 'P05', title: 'P05: NumPy', file: 'P05_NumPy', ipynb: true },
+            ]},
+            { module: 'Other Materials', lessons: [
+                { id: 'S01', title: 'S01: Security Management', file: 'S01_Cybersecurity', note: 'CIA, AAA, Risk Assessment' },
+                { id: 'M02', title: 'M02: Classification', file: 'M02_Classification', ipynb: true, note: 'Classification, Cross Entropy, SVM, Evaluation Metrics' },
+            ]},
+        ];
+
         document.addEventListener('DOMContentLoaded', () => {
-            const links = document.querySelectorAll('.sidebar a');
+            const sidebar = document.getElementById('sidebar');
             const iframe = document.getElementById('content-frame');
             const welcomeMessage = document.getElementById('welcome-message');
-            let currentActive = null;
+            const bar = document.getElementById('lesson-bar');
+            const links = {};
 
-            // Module collapse/expand logic
-            const moduleTitles = document.querySelectorAll('.module-title');
-            moduleTitles.forEach(title => {
-                title.addEventListener('click', () => {
-                    const list = title.nextElementSibling;
-                    const icon = title.querySelector('.toggle-icon');
-                    
-                    if (list && list.tagName === 'UL') {
-                        list.classList.toggle('expanded');
-                        icon.classList.toggle('expanded');
-                    }
-                });
-            });
+            function setLink(id, href) {
+                const a = document.getElementById(id);
+                a.style.display = href ? '' : 'none';
+                if (href) a.href = href;
+            }
 
-            links.forEach(link => {
-                // Only apply this logic to internal course material links
-                if (link.href.includes('.html') && !link.target) {
-                    link.addEventListener('click', (e) => {
-                        e.preventDefault();
+            // Show the lesson named in the address (for example index.html#W01), so a lesson can be shared.
+            function showFromAddress() {
+                const wanted = location.hash.slice(1);
+                const module = COURSE.find(m => m.lessons.some(l => l.id === wanted));
+                if (!module) return;
+                const lesson = module.lessons.find(l => l.id === wanted);
 
-                        // On first click, hide welcome message and show iframe
-                        if (welcomeMessage.style.display !== 'none') {
-                            welcomeMessage.style.display = 'none';
-                            iframe.style.display = 'block';
-                        }
+                welcomeMessage.style.display = 'none';
+                iframe.style.display = 'block';
+                bar.style.display = 'flex';
+                iframe.src = lesson.file + '.html';
 
-                        // Load the content into the iframe
-                        iframe.src = link.href;
+                document.getElementById('lesson-title').textContent = lesson.title;
+                setLink('link-page', lesson.file + '.html');
+                setLink('link-pdf', lesson.pdf && 'pdf/' + lesson.file + '.pdf');
+                setLink('link-ipynb', lesson.ipynb && lesson.file + '.ipynb');
+                setLink('link-colab', lesson.ipynb &&
+                    'https://colab.research.google.com/github/' + REPO + '/blob/main/' + lesson.file + '.ipynb');
 
-                        // Update active link styling
-                        if (currentActive) {
-                            currentActive.classList.remove('active');
-                        }
-                        link.classList.add('active');
-                        currentActive = link;
-                    });
+                Object.values(links).forEach(a => a.classList.remove('active'));
+                links[wanted].classList.add('active');
+                const list = links[wanted].closest('ul');
+                list.classList.add('expanded');
+                list.previousElementSibling.querySelector('.toggle-icon').classList.add('expanded');
+            }
+
+            COURSE.forEach(m => {
+                const title = document.createElement('h4');
+                title.className = 'module-title';
+                title.innerHTML = m.module + ' <span class="toggle-icon">&#9660;</span>';
+                const list = document.createElement('ul');
+                list.className = 'module-list';
+                if (m.open) {
+                    list.classList.add('expanded');
+                    title.querySelector('.toggle-icon').classList.add('expanded');
                 }
+                title.addEventListener('click', () => {
+                    list.classList.toggle('expanded');
+                    title.querySelector('.toggle-icon').classList.toggle('expanded');
+                });
+                m.lessons.forEach(l => {
+                    const a = document.createElement('a');
+                    a.href = '#' + l.id;
+                    a.textContent = l.title;
+                    if (l.note) a.title = l.note;
+                    links[l.id] = a;
+                    const li = document.createElement('li');
+                    li.appendChild(a);
+                    list.appendChild(li);
+                });
+                sidebar.append(title, list);
             });
+
+            window.addEventListener('hashchange', showFromAddress);
+            showFromAddress();
         });
     </script>
 </body>
