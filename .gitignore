@@ -223,8 +223,8 @@ __marimo__/
 _ref/
 
 # Dataset cache downloaded by course notebooks
-ctu_idseval6_zeek.zip
-phiusiil.zip
+UNSW_NB15_training-set.csv
+UNSW_NB15_testing-set.csv
 
 # macOS
 .DS_Store
