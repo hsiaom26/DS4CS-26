@@ -231,3 +231,10 @@ UNSW_NB15_testing-set.csv
 mal-api-2019.zip
 mal_api_2019_labels.csv
 /F14S1940_callonly_tfds.zip
+mnist.npz
+# D01: official PuTTY binaries downloaded by the notebook
+pe_samples/
+# D02: capture file written by the notebook
+d02_capture.pcap
+# D05: ATT&CK spreadsheets downloaded by the notebook
+enterprise-attack-v*.xlsx
