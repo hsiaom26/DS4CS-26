@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the web page and the lecture PDF from an executed notebook. The .ipynb is the only source.
 
-    python tools/build.py W01_Model_GradientDescent.ipynb
+    python tools/build.py M01_Model_Loss.ipynb
     python tools/build.py P05_NumPy.ipynb --no-pdf      # self-study pages: web page only
 
 Outputs

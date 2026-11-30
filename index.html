@@ -211,8 +211,12 @@
         // ------------------------------------------------------------------
         const REPO = 'hsiaom26/DS4CS-26';
         const COURSE = [
-            { module: 'Lectures', open: true, lessons: [
-                { id: 'W01', title: 'W1: Model, Loss, Gradient Descent', file: 'W01_Model_GradientDescent', ipynb: true, pdf: true },
+            // Lecture materials are organized by TOPIC (module), not by week.
+            { module: 'Machine Learning', open: true, lessons: [
+                { id: 'M01', title: 'M01: Model and Loss', file: 'M01_Model_Loss', ipynb: true, pdf: true },
+                { id: 'M02', title: 'M02: Gradient Descent and Training', file: 'M02_GradientDescent_Training', ipynb: true, pdf: true },
+                { id: 'M03', title: 'M03: Classification (Logistic, Softmax)', file: 'M03_Classification_LogisticSoftmax', ipynb: true, pdf: true },
+                { id: 'M04', title: 'M04: Generalization and Regularization', file: 'M04_Generalization_Regularization', ipynb: true, pdf: true },
             ]},
             { module: 'Python Self-study', lessons: [
                 { id: 'P00', title: 'P00: Execution Environment', file: 'P00_ExecutionEnvironment' },
@@ -224,9 +228,12 @@
             ]},
             { module: 'Other Materials', lessons: [
                 { id: 'S01', title: 'S01: Security Management', file: 'S01_Cybersecurity', note: 'CIA, AAA, Risk Assessment' },
-                { id: 'M02', title: 'M02: Classification', file: 'M02_Classification', ipynb: true, note: 'Classification, Cross Entropy, SVM, Evaluation Metrics' },
+                // kept until the new Evaluation and SVM modules are ready
+                { id: 'old-classification', title: 'Earlier notes: SVM and ROC', file: 'M02_Classification', ipynb: true, note: 'Classification, SVM, Evaluation Metrics (May 2026)' },
             ]},
         ];
+        // addresses used before the materials were reorganized by topic
+        const ALIASES = { W01: 'M01', W02: 'M02' };
 
         document.addEventListener('DOMContentLoaded', () => {
             const sidebar = document.getElementById('sidebar');
@@ -243,7 +250,8 @@
 
             // Show the lesson named in the address (for example index.html#W01), so a lesson can be shared.
             function showFromAddress() {
-                const wanted = location.hash.slice(1);
+                const asked = location.hash.slice(1);
+                const wanted = ALIASES[asked] || asked;
                 const module = COURSE.find(m => m.lessons.some(l => l.id === wanted));
                 if (!module) return;
                 const lesson = module.lessons.find(l => l.id === wanted);
