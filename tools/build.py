@@ -88,7 +88,17 @@ def number_lines(match):
     return match.group(1) + ''.join(f'<span class="code-line">{line}</span>' for line in lines) + match.group(3)
 
 
+def mathjax_compatible(nb):
+    """nbconvert uses MathJax 2, which has no \\textcolor (VS Code does). Its \\color takes the same two arguments."""
+    nb = copy.deepcopy(nb)
+    for cell in nb.cells:
+        if cell.cell_type == 'markdown':
+            cell.source = cell.source.replace('\\textcolor{', '\\color{')
+    return nb
+
+
 def to_html(nb, **options):
+    nb = mathjax_compatible(nb)
     exporter = HTMLExporter(**options)
     html, _ = exporter.from_notebook_node(nb)
     # plotly.js must be loaded BEFORE require.js, otherwise window.Plotly is never defined and figures are blank.

@@ -23,6 +23,10 @@ PDF_PAGE = re.compile(rb'/Type\s*/Page(?![a-zA-Z])')
 PAGE_PROBLEMS = """() => {
   const out = [];
   document.querySelectorAll('.MathJax_Error, .mjx-merror, .mjx-noError').forEach(e => out.push('math error: ' + e.innerText.slice(0, 80)));
+  // MathJax 2 does not report an unknown command: it prints its name as red text
+  document.querySelectorAll('mtext[mathcolor="red"]').forEach(e => {
+    if (e.textContent.trim().startsWith('\\\\')) out.push('unknown TeX command: ' + e.textContent.trim());
+  });
   document.querySelectorAll('.MathJax_CHTML .mjx-math').forEach(m => {
     const host = m.closest('td, th, .jp-RenderedHTMLCommon, .jp-RenderedLatex');
     if (host && m.getBoundingClientRect().right > host.getBoundingClientRect().right + 2)
