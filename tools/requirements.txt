@@ -1,0 +1,7 @@
+# For tools/*.py (building and checking the pages). Google Chrome must also be installed.
+nbconvert==7.16.6
+nbformat==5.10.4
+nbclient==0.10.2
+jupyter-client==8.6.3
+playwright==1.65.2
+matplotlib==3.10.7             # tools/embed_figures.py

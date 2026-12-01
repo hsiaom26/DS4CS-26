@@ -1,0 +1,30 @@
+# Python packages for running the course notebooks locally (Python 3.13 was used).
+# These are the versions that produced most of the saved outputs (on a Mac with Apple silicon).
+#
+#   python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
+#   python -m pip install -r requirements.txt
+#
+# Do NOT run this in Google Colab: Colab has its own preinstalled versions.
+# For a CUDA build of PyTorch on Windows, see P00 (a plain install gives the CPU build there).
+# Tools that build the web pages and PDFs: tools/requirements.txt
+
+ipython==9.7.0
+ipykernel==6.31.0
+jupyterlab
+
+numpy==2.3.5
+pandas==2.3.3
+scipy==1.16.3
+scikit-learn==1.8.0
+matplotlib==3.10.7
+plotly==6.0.0
+jinja2==3.1.6                  # pandas table styling
+openpyxl==3.1.5                # D05: reading .xlsx
+
+torch==2.6.0
+transformers==4.57.6           # LM02-LM04
+sentence-transformers==5.2.0   # LM01, LM04, D05
+umap-learn==0.5.9.post2        # M09
+networkx==3.6.1                # N04, D01, D03
+pefile==2024.8.26              # D01
+capstone==5.0.9                # D01
