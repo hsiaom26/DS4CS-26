@@ -8437,8 +8437,10 @@ $\displaystyle \text{least squares:}\quad \theta_0 = -0.6075,\quad \theta_1 = 1.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Why-squared-error?-A-probabilistic-view">Why squared error? A probabilistic view<a class="anchor-link" href="#Why-squared-error?-A-probabilistic-view">¶</a></h3><p>Assume $y_i = X_i\theta + \varepsilon_i$ with independent noise $\varepsilon_i \sim N(0, \sigma^2)$.</p>
-<ol>
+<h3 id="Why-squared-error?-A-probabilistic-view">Why squared error? A probabilistic view<a class="anchor-link" href="#Why-squared-error?-A-probabilistic-view">¶</a></h3><p>Assume $y_i = X_i\theta + \varepsilon_i$ with independent noise $\varepsilon_i \sim N(\color{red}{0}, \sigma^2)$,
+i.e., $\displaystyle p(\varepsilon_i) = \frac{1}{\sqrt{2\pi}\,\sigma}\exp\!\left(-\frac{(\varepsilon_i - \color{red}{0})^2}{2\sigma^2}\right)$</p>
+<ol start="0">
+<li>Given $X_i$ and $\theta$, the prediction $X_i\theta$ is deterministic. It shifts the mean of $\varepsilon_i$ from $\color{red}{0}$ to $X_i\theta$, so $y_i \mid X_i; \theta \sim N(X_i\theta, \sigma^2)$.</li>
 <li>Probability density of one point: $\displaystyle p(y_i \mid X_i; \theta) = \frac{1}{\sqrt{2\pi}\,\sigma}\exp\!\left(-\frac{(y_i - X_i\theta)^2}{2\sigma^2}\right)$</li>
 <li>Likelihood of all points: $\displaystyle L(\theta) = \prod_{i=1}^{n} p(y_i \mid X_i; \theta)$</li>
 <li>Negative log-likelihood: $\displaystyle -\ln L(\theta) = n\ln(\sqrt{2\pi}\,\sigma) + \frac{1}{2\sigma^2}\sum_{i=1}^{n}(y_i - X_i\theta)^2$</li>
@@ -8448,7 +8450,7 @@ $\displaystyle \text{least squares:}\quad \theta_0 = -0.6075,\quad \theta_1 = 1.
 (MAE corresponds to Laplace noise. In M03 the same steps give <strong>cross-entropy</strong> for classification.)</p>
 <h3 id="MSE-or-MAE?">MSE or MAE?<a class="anchor-link" href="#MSE-or-MAE?">¶</a></h3><ul>
 <li>With only a constant prediction, MSE is minimized by the <strong>mean</strong> and MAE by the <strong>median</strong>.</li>
-<li>MSE is more sensitive to <strong>outliers</strong>.</li>
+<li>MSE is more sensitive to <strong>outliers</strong>. MAE is more robust to outliers.</li>
 <li>MSE is smooth. MAE has no derivative where an error is exactly 0, but it can still be optimized.</li>
 <li>Neither is "better" in general. Choose by what an error <strong>costs</strong> in your application.</li>
 </ul>
@@ -8650,10 +8652,12 @@ Compare it with (a) a trivial <strong>baseline</strong> and (b) a simple rule wr
 <li>Compare the simple rule with the one-feature regression. Which wins depends on the <strong>metric</strong>. Least squares is
 optimal for <strong>squared</strong> error on this data, not for every metric.</li>
 <li>Eight features do better than one. The errors are still large compared with the house values themselves.</li>
-<li>In each plot, find the <strong>sharp slanted edge</strong> at the bottom. These are the capped rows: they have the same truth, so
-residual = prediction − 5.00001.</li>
-<li>A good residual plot looks like noise with no pattern. <font color="red">What patterns can you see?</font></li>
-<li>These numbers are measured on the same data used for fitting. Testing on unseen data comes in M05 (evaluation).</li>
+<li>In each plot, find the <strong>sharp slanted edge</strong> at the bottom. These are the capped rows: they <font color="blue">wrongly</font> have the same <font color="red">truth</font>, so
+residual = prediction − <font color="red">5.00001</font>.</li>
+<li>A good residual plot looks like noise with no pattern. <font color="red">What patterns can you see?</font><ul>
+<li>Ideally, residuals should form a uniform horizontal band around zero with constant variance (homoscedasticity).</li>
+</ul>
+</li>
 </ul>
 <h3 id="Can-we-read-the-coefficients?">Can we read the coefficients?<a class="anchor-link" href="#Can-we-read-the-coefficients?">¶</a></h3>
 </div>
@@ -8667,7 +8671,7 @@ residual = prediction − 5.00001.</li>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span class="code-line"><span></span><span class="n">small</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'MedInc'</span><span class="p">,</span> <span class="s1">'AveRooms'</span><span class="p">,</span> <span class="s1">'AveBedrms'</span><span class="p">]</span></span><span class="code-line"><span class="n">reg_small</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">homes</span><span class="p">[</span><span class="n">small</span><span class="p">],</span> <span class="n">t</span><span class="p">)</span></span><span class="code-line"></span><span class="code-line"><span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'8 features'</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">reg_all</span><span class="o">.</span><span class="n">coef_</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">feature_names</span><span class="p">),</span></span><span class="code-line">                      <span class="s1">'3 features'</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">reg_small</span><span class="o">.</span><span class="n">coef_</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">small</span><span class="p">),</span></span><span class="code-line">                      <span class="s1">'MedInc only'</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">reg_one</span><span class="o">.</span><span class="n">coef_</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'MedInc'</span><span class="p">])})</span></span><span class="code-line"><span class="n">display</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">feature_names</span><span class="p">)</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s1">'</span><span class="si">{:.6f}</span><span class="s1">'</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s1">'—'</span><span class="p">))</span></span><span class="code-line"></span><span class="code-line"><span class="n">show_math</span><span class="p">(</span><span class="sa">rf</span><span class="s1">'\text</span><span class="se">{{</span><span class="s1">8-feature intercept: </span><span class="se">}}</span><span class="s1">\theta_0 = </span><span class="si">{</span><span class="n">reg_all</span><span class="o">.</span><span class="n">intercept_</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span></span><span class="code-line"><span class="n">prediction</span> <span class="o">=</span> <span class="n">reg_all</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_all</span><span class="p">)</span></span><span class="code-line"><span class="nb">print</span><span class="p">(</span><span class="s1">'predictions below 0         :'</span><span class="p">,</span> <span class="p">(</span><span class="n">prediction</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span></span><span class="code-line"><span class="nb">print</span><span class="p">(</span><span class="s1">'predictions above the cap   :'</span><span class="p">,</span> <span class="p">(</span><span class="n">prediction</span> <span class="o">&gt;</span> <span class="n">t</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span></span></pre></div>
+<div class="highlight hl-ipython3"><pre><span class="code-line"><span></span><span class="n">small</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'MedInc'</span><span class="p">,</span> <span class="s1">'AveRooms'</span><span class="p">,</span> <span class="s1">'AveBedrms'</span><span class="p">]</span></span><span class="code-line"><span class="n">reg_small</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">homes</span><span class="p">[</span><span class="n">small</span><span class="p">],</span> <span class="n">t</span><span class="p">)</span></span><span class="code-line"></span><span class="code-line"><span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'8 features'</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">reg_all</span><span class="o">.</span><span class="n">coef_</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">feature_names</span><span class="p">),</span></span><span class="code-line">                      <span class="s1">'3 features'</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">reg_small</span><span class="o">.</span><span class="n">coef_</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">small</span><span class="p">),</span></span><span class="code-line">                      <span class="s1">'MedInc only'</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">reg_one</span><span class="o">.</span><span class="n">coef_</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'MedInc'</span><span class="p">])})</span></span><span class="code-line"><span class="n">display</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">feature_names</span><span class="p">)</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s1">'</span><span class="si">{:.6f}</span><span class="s1">'</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s1">'—'</span><span class="p">))</span></span><span class="code-line"></span><span class="code-line"><span class="n">show_math</span><span class="p">(</span><span class="sa">rf</span><span class="s1">'\text</span><span class="se">{{</span><span class="s1">8-feature intercept: </span><span class="se">}}</span><span class="s1">\theta_0 = </span><span class="si">{</span><span class="n">reg_all</span><span class="o">.</span><span class="n">intercept_</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span></span><span class="code-line"><span class="n">show_math</span><span class="p">(</span><span class="sa">rf</span><span class="s1">'\text</span><span class="se">{{</span><span class="s1">3-feature intercept: </span><span class="se">}}</span><span class="s1">\theta_0 = </span><span class="si">{</span><span class="n">reg_small</span><span class="o">.</span><span class="n">intercept_</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span></span><span class="code-line"><span class="n">show_math</span><span class="p">(</span><span class="sa">rf</span><span class="s1">'\text</span><span class="se">{{</span><span class="s1">1-feature intercept: </span><span class="se">}}</span><span class="s1">\theta_0 = </span><span class="si">{</span><span class="n">reg_one</span><span class="o">.</span><span class="n">intercept_</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span></span><span class="code-line"></span><span class="code-line"><span class="n">prediction</span> <span class="o">=</span> <span class="n">reg_all</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_all</span><span class="p">)</span></span><span class="code-line"><span class="nb">print</span><span class="p">(</span><span class="s1">'predictions below 0         :'</span><span class="p">,</span> <span class="p">(</span><span class="n">prediction</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span></span><span class="code-line"><span class="nb">print</span><span class="p">(</span><span class="s1">'predictions above the cap   :'</span><span class="p">,</span> <span class="p">(</span><span class="n">prediction</span> <span class="o">&gt;</span> <span class="n">t</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span></span></pre></div>
 </div>
 </div>
 </div>
@@ -8681,63 +8685,63 @@ residual = prediction − 5.00001.</li>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
 <style type="text/css">
 </style>
-<table id="T_b3477">
+<table id="T_916e5">
 <thead>
 <tr>
 <th class="blank level0"> </th>
-<th class="col_heading level0 col0" id="T_b3477_level0_col0">8 features</th>
-<th class="col_heading level0 col1" id="T_b3477_level0_col1">3 features</th>
-<th class="col_heading level0 col2" id="T_b3477_level0_col2">MedInc only</th>
+<th class="col_heading level0 col0" id="T_916e5_level0_col0">8 features</th>
+<th class="col_heading level0 col1" id="T_916e5_level0_col1">3 features</th>
+<th class="col_heading level0 col2" id="T_916e5_level0_col2">MedInc only</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<th class="row_heading level0 row0" id="T_b3477_level0_row0">MedInc</th>
-<td class="data row0 col0" id="T_b3477_row0_col0">0.436693</td>
-<td class="data row0 col1" id="T_b3477_row0_col1">0.535166</td>
-<td class="data row0 col2" id="T_b3477_row0_col2">0.417938</td>
+<th class="row_heading level0 row0" id="T_916e5_level0_row0">MedInc</th>
+<td class="data row0 col0" id="T_916e5_row0_col0">0.436693</td>
+<td class="data row0 col1" id="T_916e5_row0_col1">0.535166</td>
+<td class="data row0 col2" id="T_916e5_row0_col2">0.417938</td>
 </tr>
 <tr>
-<th class="row_heading level0 row1" id="T_b3477_level0_row1">HouseAge</th>
-<td class="data row1 col0" id="T_b3477_row1_col0">0.009436</td>
-<td class="data row1 col1" id="T_b3477_row1_col1">—</td>
-<td class="data row1 col2" id="T_b3477_row1_col2">—</td>
+<th class="row_heading level0 row1" id="T_916e5_level0_row1">HouseAge</th>
+<td class="data row1 col0" id="T_916e5_row1_col0">0.009436</td>
+<td class="data row1 col1" id="T_916e5_row1_col1">—</td>
+<td class="data row1 col2" id="T_916e5_row1_col2">—</td>
 </tr>
 <tr>
-<th class="row_heading level0 row2" id="T_b3477_level0_row2">AveRooms</th>
-<td class="data row2 col0" id="T_b3477_row2_col0">-0.107322</td>
-<td class="data row2 col1" id="T_b3477_row2_col1">-0.236596</td>
-<td class="data row2 col2" id="T_b3477_row2_col2">—</td>
+<th class="row_heading level0 row2" id="T_916e5_level0_row2">AveRooms</th>
+<td class="data row2 col0" id="T_916e5_row2_col0">-0.107322</td>
+<td class="data row2 col1" id="T_916e5_row2_col1">-0.236596</td>
+<td class="data row2 col2" id="T_916e5_row2_col2">—</td>
 </tr>
 <tr>
-<th class="row_heading level0 row3" id="T_b3477_level0_row3">AveBedrms</th>
-<td class="data row3 col0" id="T_b3477_row3_col0">0.645066</td>
-<td class="data row3 col1" id="T_b3477_row3_col1">1.066374</td>
-<td class="data row3 col2" id="T_b3477_row3_col2">—</td>
+<th class="row_heading level0 row3" id="T_916e5_level0_row3">AveBedrms</th>
+<td class="data row3 col0" id="T_916e5_row3_col0">0.645066</td>
+<td class="data row3 col1" id="T_916e5_row3_col1">1.066374</td>
+<td class="data row3 col2" id="T_916e5_row3_col2">—</td>
 </tr>
 <tr>
-<th class="row_heading level0 row4" id="T_b3477_level0_row4">Population</th>
-<td class="data row4 col0" id="T_b3477_row4_col0">-0.000004</td>
-<td class="data row4 col1" id="T_b3477_row4_col1">—</td>
-<td class="data row4 col2" id="T_b3477_row4_col2">—</td>
+<th class="row_heading level0 row4" id="T_916e5_level0_row4">Population</th>
+<td class="data row4 col0" id="T_916e5_row4_col0">-0.000004</td>
+<td class="data row4 col1" id="T_916e5_row4_col1">—</td>
+<td class="data row4 col2" id="T_916e5_row4_col2">—</td>
 </tr>
 <tr>
-<th class="row_heading level0 row5" id="T_b3477_level0_row5">AveOccup</th>
-<td class="data row5 col0" id="T_b3477_row5_col0">-0.003787</td>
-<td class="data row5 col1" id="T_b3477_row5_col1">—</td>
-<td class="data row5 col2" id="T_b3477_row5_col2">—</td>
+<th class="row_heading level0 row5" id="T_916e5_level0_row5">AveOccup</th>
+<td class="data row5 col0" id="T_916e5_row5_col0">-0.003787</td>
+<td class="data row5 col1" id="T_916e5_row5_col1">—</td>
+<td class="data row5 col2" id="T_916e5_row5_col2">—</td>
 </tr>
 <tr>
-<th class="row_heading level0 row6" id="T_b3477_level0_row6">Latitude</th>
-<td class="data row6 col0" id="T_b3477_row6_col0">-0.421314</td>
-<td class="data row6 col1" id="T_b3477_row6_col1">—</td>
-<td class="data row6 col2" id="T_b3477_row6_col2">—</td>
+<th class="row_heading level0 row6" id="T_916e5_level0_row6">Latitude</th>
+<td class="data row6 col0" id="T_916e5_row6_col0">-0.421314</td>
+<td class="data row6 col1" id="T_916e5_row6_col1">—</td>
+<td class="data row6 col2" id="T_916e5_row6_col2">—</td>
 </tr>
 <tr>
-<th class="row_heading level0 row7" id="T_b3477_level0_row7">Longitude</th>
-<td class="data row7 col0" id="T_b3477_row7_col0">-0.434514</td>
-<td class="data row7 col1" id="T_b3477_row7_col1">—</td>
-<td class="data row7 col2" id="T_b3477_row7_col2">—</td>
+<th class="row_heading level0 row7" id="T_916e5_level0_row7">Longitude</th>
+<td class="data row7 col0" id="T_916e5_row7_col0">-0.434514</td>
+<td class="data row7 col1" id="T_916e5_row7_col1">—</td>
+<td class="data row7 col2" id="T_916e5_row7_col2">—</td>
 </tr>
 </tbody>
 </table>
@@ -8746,7 +8750,19 @@ residual = prediction − 5.00001.</li>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedLatex jp-OutputArea-output" data-mime-type="text/latex" tabindex="0">
-$\displaystyle \text{8-feature intercept: }\theta_0 = -36.94$
+$\displaystyle \text{8-feature intercept: }\theta_0 = -36.9419$
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedLatex jp-OutputArea-output" data-mime-type="text/latex" tabindex="0">
+$\displaystyle \text{3-feature intercept: }\theta_0 = 0.1121$
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedLatex jp-OutputArea-output" data-mime-type="text/latex" tabindex="0">
+$\displaystyle \text{1-feature intercept: }\theta_0 = 0.4509$
 </div>
 </div>
 <div class="jp-OutputArea-child">
