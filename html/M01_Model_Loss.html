@@ -8440,7 +8440,7 @@ $\displaystyle \text{least squares:}\quad \theta_0 = -0.6075,\quad \theta_1 = 1.
 <h3 id="Why-squared-error?-A-probabilistic-view">Why squared error? A probabilistic view<a class="anchor-link" href="#Why-squared-error?-A-probabilistic-view">¶</a></h3><p>Assume $y_i = X_i\theta + \varepsilon_i$ with independent noise $\varepsilon_i \sim N(\color{red}{0}, \sigma^2)$,
 i.e., $\displaystyle p(\varepsilon_i) = \frac{1}{\sqrt{2\pi}\,\sigma}\exp\!\left(-\frac{(\varepsilon_i - \color{red}{0})^2}{2\sigma^2}\right)$</p>
 <ol start="0">
-<li>Given $X_i$ and $\theta$, the prediction $X_i\theta$ is deterministic. It shifts the mean of $\varepsilon_i$ from $\color{red}{0}$ to $X_i\theta$, so $y_i \mid X_i; \theta \sim N(X_i\theta, \sigma^2)$.</li>
+<li>Given $X_i$ and $\theta$, the prediction $X_i\theta$ is deterministic. Adding $X_i\theta$ to $\varepsilon_i$ gives $y_i$, whose mean is $X_i\theta$ instead of $\color{red}{0}$, so $y_i \mid X_i; \theta \sim N(X_i\theta, \sigma^2)$.</li>
 <li>Probability density of one point: $\displaystyle p(y_i \mid X_i; \theta) = \frac{1}{\sqrt{2\pi}\,\sigma}\exp\!\left(-\frac{(y_i - X_i\theta)^2}{2\sigma^2}\right)$</li>
 <li>Likelihood of all points: $\displaystyle L(\theta) = \prod_{i=1}^{n} p(y_i \mid X_i; \theta)$</li>
 <li>Negative log-likelihood: $\displaystyle -\ln L(\theta) = n\ln(\sqrt{2\pi}\,\sigma) + \frac{1}{2\sigma^2}\sum_{i=1}^{n}(y_i - X_i\theta)^2$</li>
