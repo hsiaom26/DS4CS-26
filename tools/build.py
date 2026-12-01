@@ -10,6 +10,7 @@ Outputs
     docs/lecture_pdf/<name>.pdf
                              only if a private figure exists in docs/assets/ (docs/ is never uploaded)
 
+Concept figures marked in the notebook are redrawn first (tools/embed_figures.py).
 The notebook is NOT executed here. Run it first (for example in Colab) and save it with its outputs.
 Requires: nbconvert, nbformat, playwright, and an installed Google Chrome.
 """
@@ -18,6 +19,10 @@ import base64, copy, mimetypes, pathlib, re, sys, tempfile
 import nbformat
 from nbconvert import HTMLExporter
 from playwright.sync_api import sync_playwright
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import embed_figures
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HIDE_TAG = 'hide-input'
@@ -154,6 +159,7 @@ def print_pdf(html, target):
 
 def main(path, pdf=True):
     path = pathlib.Path(path).resolve()
+    embed_figures.update(path)
     nb = nbformat.read(path, as_version=4)
     missing = [i for i, c in enumerate(nb.cells) if c.cell_type == 'code' and c.execution_count is None]
     errors = [i for i, c in enumerate(nb.cells) for o in c.get('outputs', []) if o.output_type == 'error']
