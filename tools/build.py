@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the web page and the lecture PDF from an executed notebook. The .ipynb is the only source.
 
-    python tools/build.py M01_Model_Loss.ipynb
-    python tools/build.py P05_NumPy.ipynb --no-pdf      # self-study pages: web page only
+    python tools/build.py notebooks/M01_Model_Loss.ipynb
+    python tools/build.py notebooks/P05_NumPy.ipynb --no-pdf      # self-study pages: web page only
 
 Outputs
-    <name>.html              website: full code (long plotting cells collapsed), rotatable Plotly figures
+    html/<name>.html         website: full code (long plotting cells collapsed), rotatable Plotly figures
     pdf/<name>.pdf           one long page: static figures, long plotting code removed
     docs/lecture_pdf/<name>.pdf
                              only if a private figure exists in docs/assets/ (docs/ is never uploaded)
@@ -160,7 +160,8 @@ def main(path, pdf=True):
     if missing or errors:
         raise SystemExit(f'Run the notebook completely first. Not executed: {missing}  With errors: {errors}')
 
-    html_file = ROOT / f'{path.stem}.html'
+    html_file = ROOT / 'html' / f'{path.stem}.html'
+    html_file.parent.mkdir(exist_ok=True)
     html_file.write_text(to_html(nb).replace('</body>', FOLD_JS + '</body>', 1), encoding='utf-8')
     print(f'  {html_file.name}  ({html_file.stat().st_size / 1e6:.1f} MB)')
 

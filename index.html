@@ -205,8 +205,8 @@
     <script>
         // ------------------------------------------------------------------
         // Course materials. To publish a chapter, add ONE line here.
-        //   file : file name without extension; <file>.html must exist
-        //   ipynb: true if <file>.ipynb exists (adds Download and Colab links)
+        //   file : file name without extension; html/<file>.html must exist
+        //   ipynb: true if notebooks/<file>.ipynb exists (adds Download and Colab links)
         //   pdf  : true if pdf/<file>.pdf exists
         // ------------------------------------------------------------------
         const REPO = 'hsiaom26/DS4CS-26';
@@ -276,14 +276,14 @@
                 welcomeMessage.style.display = 'none';
                 iframe.style.display = 'block';
                 bar.style.display = 'flex';
-                iframe.src = lesson.file + '.html';
+                iframe.src = 'html/' + lesson.file + '.html';
 
                 document.getElementById('lesson-title').textContent = lesson.title;
-                setLink('link-page', lesson.file + '.html');
+                setLink('link-page', 'html/' + lesson.file + '.html');
                 setLink('link-pdf', lesson.pdf && 'pdf/' + lesson.file + '.pdf');
-                setLink('link-ipynb', lesson.ipynb && lesson.file + '.ipynb');
+                setLink('link-ipynb', lesson.ipynb && 'notebooks/' + lesson.file + '.ipynb');
                 setLink('link-colab', lesson.ipynb &&
-                    'https://colab.research.google.com/github/' + REPO + '/blob/main/' + lesson.file + '.ipynb');
+                    'https://colab.research.google.com/github/' + REPO + '/blob/main/notebooks/' + lesson.file + '.ipynb');
 
                 Object.values(links).forEach(a => a.classList.remove('active'));
                 links[wanted].classList.add('active');

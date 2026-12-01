@@ -230,6 +230,7 @@ UNSW_NB15_testing-set.csv
 .DS_Store
 mal-api-2019.zip
 mal_api_2019_labels.csv
+/notebooks/F14S1940_callonly_tfds.zip
 /F14S1940_callonly_tfds.zip
 mnist.npz
 # D01: official PuTTY binaries downloaded by the notebook
