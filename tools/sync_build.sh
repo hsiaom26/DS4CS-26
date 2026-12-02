@@ -38,7 +38,8 @@ $PY tools/build.py "$NB"
 $PY tools/check_page.py "$CH" | tee /dev/stderr | grep -q "OK" || die "check_page did not report OK"
 
 echo "== 4. commit + push"
-git add -- "$NB" "html/$CH.html" "pdf/$CH.pdf" "figures/${CH%%_*}" 2>/dev/null || true
+git add -- "$NB" "html/$CH.html" "pdf/$CH.pdf"
+[ ! -d "figures/$ID" ] || git add -- "figures/$ID"
 if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
 git commit -q -m "$MSG"
 git push -q
