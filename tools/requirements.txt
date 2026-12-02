@@ -1,4 +1,5 @@
 # For tools/*.py (building and checking the pages). Google Chrome must also be installed.
+ipython==9.7.0                # syntax highlighting of code cells (pygments "ipython3" lexer)
 nbconvert==7.16.6
 nbformat==5.10.4
 nbclient==0.10.2
