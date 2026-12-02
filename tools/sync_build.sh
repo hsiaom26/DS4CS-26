@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Build machine: sync a chapter edited elsewhere, rebuild its page + PDF, commit and push.
-# Usage: tools/sync_build.sh M02_GradientDescent_Training
+# Usage: tools/sync_build.sh M02_GradientDescent_Training ["commit message for the edits"]
+# If branch wip/M02 exists on GitHub and is ahead of main, its edits are squashed into ONE commit (with the build), then the branch is deleted.
 # Always re-executes the notebook, then rebuilds. Environment: .venv (python 3.13; requirements.txt + tools/requirements.txt)
 # Stops with a message at the first problem; nothing is pushed unless every step succeeded.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-CH="${1:?chapter name, e.g. M02_GradientDescent_Training}"
+CH="${1:?chapter name, e.g. M02_GradientDescent_Training}"; ID="${CH%%_*}"; WIP="wip/$ID"
+MSG="${2:-$ID: edits and rebuild}"
 NB="notebooks/$CH.ipynb"
 die() { echo "STOP: $*" >&2; exit 1; }
 [ -f "$NB" ] || die "$NB not found"
@@ -21,7 +23,12 @@ git fetch -q origin
 OLD=$(git rev-parse HEAD)
 git pull -q --ff-only
 echo "changed files:"; git diff --name-only "$OLD" HEAD | sed 's/^/  /'
-git diff --quiet "$OLD" HEAD -- "$NB" && echo "(note: $NB itself did not change)"
+SQUASHED=0
+if git rev-parse -q --verify "origin/$WIP" >/dev/null && [ -n "$(git log "HEAD..origin/$WIP" --oneline)" ]; then
+  echo "squashing origin/$WIP ($(git rev-list --count "HEAD..origin/$WIP") commits) into main"
+  git merge --squash "origin/$WIP" >/dev/null || { git reset -q --hard HEAD; die "squash of $WIP conflicts with main; resolve by hand"; }
+  SQUASHED=1
+elif git diff --quiet "$OLD" HEAD -- "$NB"; then echo "(note: $NB did not change and no $WIP branch)"; fi
 
 echo "== 3. build"
 PY=.venv/bin/python
@@ -33,6 +40,7 @@ $PY tools/check_page.py "$CH" | tee /dev/stderr | grep -q "OK" || die "check_pag
 echo "== 4. commit + push"
 git add -- "$NB" "html/$CH.html" "pdf/$CH.pdf" "figures/${CH%%_*}" 2>/dev/null || true
 if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-git commit -q -m "${CH%%_*}: rebuild page and PDF"
+git commit -q -m "$MSG"
 git push -q
+if [ "$SQUASHED" = 1 ]; then git push -q origin --delete "$WIP"; git branch -D "$WIP" 2>/dev/null || true; echo "deleted $WIP"; fi
 echo "pushed $(git rev-parse --short HEAD)"
