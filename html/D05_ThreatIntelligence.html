@@ -7515,6 +7515,8 @@ pre, .highlight pre { white-space: pre-wrap !important; word-break: break-word !
                                  table-layout: auto !important; }
 .jp-RenderedHTMLCommon th, .jp-RenderedHTMLCommon td { text-align: left !important; vertical-align: middle; max-width: none !important; }
 .jp-RenderedHTMLCommon th { white-space: nowrap; }
+/* result tables: wrap long headers and cells instead of letting a wide table be cut off on the right */
+.jp-OutputArea-output table th, .jp-OutputArea-output table td { white-space: normal !important; }
 .jp-RenderedLatex { text-align: left !important; }
 .jp-RenderedLatex .MJXc-display, .jp-RenderedLatex .MathJax_Display { text-align: left !important; }
 /* line numbers, counted from 1 in every cell (not selected when copying code) */
@@ -7525,7 +7527,15 @@ pre, .highlight pre { white-space: pre-wrap !important; word-break: break-word !
 .jp-InputPrompt { color: #555 !important; }
 .jp-OutputArea-output { overflow-x: auto; }
 .jp-RenderedImage img, .jp-RenderedHTMLCommon img { max-width: 100%; height: auto; }
-details.code-fold > summary { cursor: pointer; color: #666; font: 13px sans-serif; padding: 4px 0 4px 72px; }
+details.code-fold > summary { cursor: pointer; color: #666; font: 13px sans-serif; padding: 4px 0 4px 76px; }
+/* Figures, tables and results start where the code box starts; only the In/Out numbers stick out to the left.
+   76px is the prompt column. The PDF has no output prompts, so there the same space is left empty.
+   (Narrow screens put the prompts above the content, so nothing is indented there.) */
+@media (min-width: 761px) {
+  .jp-OutputArea-child > .jp-OutputArea-prompt { width: 76px !important; min-width: 76px !important; box-sizing: border-box; }
+  .jp-OutputArea-child:not(:has(> .jp-OutputArea-prompt)) { box-sizing: border-box; padding-left: 76px !important; }
+  .jp-OutputArea-output.jp-RenderedText { padding-left: 5px !important; }
+}
 </style>
 </head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
