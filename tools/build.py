@@ -8,7 +8,12 @@ Outputs
     html/<name>.html         website: full code (long plotting cells collapsed), rotatable Plotly figures
     pdf/<name>.pdf           one long page: static figures, long plotting code removed
     docs/lecture_pdf/<name>.pdf
-                             only if a private figure exists in docs/assets/ (docs/ is never uploaded)
+                             only if the notebook has teaching notes or a private figure exists in docs/assets/
+                             (docs/ is never uploaded)
+
+Teaching notes: write  <!-- note: markdown text, may span lines -->  in a markdown cell. They are removed from the
+web page and the public PDF, and shown as a colored box in docs/lecture_pdf/. The .ipynb itself is public:
+anyone who opens its source can read the notes.
 
 Concept figures marked in the notebook are redrawn first (tools/embed_figures.py).
 The notebook is NOT executed here. Run it first (for example in Colab) and save it with its outputs.
@@ -28,6 +33,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HIDE_TAG = 'hide-input'
 PLOTLY_TAG = re.compile(r'<script[^>]*src="(https://cdn\.plot\.ly/[^"]+)"[^>]*></script>')
 PRIVATE = re.compile(r'<!-- private-figure: ([\w-]+) -->')
+NOTE = re.compile(r'<!--\s*note:\s*(.*?)\s*-->', re.S)
+NOTE_BOX = ('<div style="background:#fff3c4; border-left:5px solid #e6a700; padding:2px 12px; margin:8px 0; color:#222">'
+            '\n\n**Note** \u2014 {}\n\n</div>')
 PAGE_WIDTH = 1100
 PDF_PAGE = re.compile(rb'/Type\s*/Page(?![a-zA-Z])')      # one match per page in Chrome's PDF output
 
@@ -127,6 +135,31 @@ def to_html(nb, **options):
     return html.replace('</head>', CSS + '</head>', 1)
 
 
+def without_notes(nb):
+    """Remove the teaching notes; a markdown cell that held nothing else is dropped."""
+    nb = copy.deepcopy(nb)
+    cells = []
+    for cell in nb.cells:
+        if cell.cell_type == 'markdown' and NOTE.search(cell.source):
+            cell.source = NOTE.sub('', cell.source)
+            if not cell.source.strip():
+                continue
+        cells.append(cell)
+    nb.cells = cells
+    return nb
+
+
+def with_notes(nb):
+    """Turn the teaching notes into visible boxes. Returns the notebook and the number of notes."""
+    nb = copy.deepcopy(nb)
+    count = 0
+    for cell in nb.cells:
+        if cell.cell_type == 'markdown':
+            cell.source, n = NOTE.subn(lambda m: '\n\n' + NOTE_BOX.format(m.group(1)) + '\n\n', cell.source)
+            count += n
+    return nb, count
+
+
 def lecture_version(nb, private_dir=None):
     """Static figures only. Optionally insert private figures that must not be published."""
     nb = copy.deepcopy(nb)
@@ -188,17 +221,18 @@ def main(path, pdf=True):
 
     html_file = ROOT / 'html' / f'{path.stem}.html'
     html_file.parent.mkdir(exist_ok=True)
-    html_file.write_text(to_html(nb).replace('</body>', FOLD_JS + '</body>', 1), encoding='utf-8')
+    html_file.write_text(to_html(without_notes(nb)).replace('</body>', FOLD_JS + '</body>', 1), encoding='utf-8')
     print(f'  {html_file.name}  ({html_file.stat().st_size / 1e6:.1f} MB)')
 
     if not pdf:
         return
     options = dict(exclude_output_prompt=True,            # keep the In [n] cell numbers
                    config={'TagRemovePreprocessor': {'enabled': True, 'remove_input_tags': ['pdf-remove-input']}})
-    public, _ = lecture_version(nb)
+    public, _ = lecture_version(without_notes(nb))
     print_pdf(to_html(public, **options), ROOT / 'pdf' / f'{path.stem}.pdf')
-    private, used = lecture_version(nb, ROOT / 'docs' / 'assets')
-    if used:
+    noted, notes = with_notes(nb)
+    private, used = lecture_version(noted, ROOT / 'docs' / 'assets')
+    if used or notes:
         print_pdf(to_html(private, **options), ROOT / 'docs' / 'lecture_pdf' / f'{path.stem}.pdf')
 
 
