@@ -35,7 +35,7 @@ PLOTLY_TAG = re.compile(r'<script[^>]*src="(https://cdn\.plot\.ly/[^"]+)"[^>]*><
 PRIVATE = re.compile(r'<!-- private-figure: ([\w-]+) -->')
 NOTE = re.compile(r'<!--\s*note:\s*(.*?)\s*-->', re.S)
 NOTE_BOX = ('<div style="background:#fff3c4; border-left:5px solid #e6a700; padding:2px 12px; margin:8px 0; color:#222">'
-            '\n\n**Note** \u2014 {}\n\n</div>')
+            '\n\n**Note**\n\n{}\n\n</div>')
 PAGE_WIDTH = 1100
 PDF_PAGE = re.compile(rb'/Type\s*/Page(?![a-zA-Z])')      # one match per page in Chrome's PDF output
 
