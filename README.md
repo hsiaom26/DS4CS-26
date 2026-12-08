@@ -23,6 +23,8 @@ Check GitHub.io Pages to view the interactive python notebooks.
 
 ## Working on the materials
 
+Set-up and build workflow: [tools/build.md](tools/build.md). Problems and fixes: [tools/troubleshooting.md](tools/troubleshooting.md). (Both in Chinese.)
+
 ```bash
 python tools/run_notebook.py notebooks/M01_Model_Loss.ipynb   # run all cells and save the outputs
 python tools/build.py notebooks/M01_Model_Loss.ipynb          # redraw figures, make the web page and the PDF
